@@ -4,7 +4,7 @@ import minifyHTML from '@lit-labs/rollup-plugin-minify-html-literals';
 import { resolve } from 'path';
 import simpleHtmlPlugin from 'vite-plugin-simple-html';
 import { VitePWA } from 'vite-plugin-pwa';
-import { CONTENT_SECURITY_POLICY } from './src/content-security-policy';
+import { CONTENT_SECURITY_POLICY } from './src/content-security-policy.ts';
 
 // The git commit, shown in Info.
 function gitCommit() {
