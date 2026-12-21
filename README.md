@@ -166,11 +166,11 @@ Sun & Moon can look up about 10,000 of the world's largest cities by name. Use j
 
 ### Getting started
 
-You'll need Node.js 22 or newer.
+You'll need Node.js 22.13 or newer.
 
 ```bash
-git clone https://github.com/fidian/be-prepared.git
-cd be-prepared
+git clone https://github.com/Be-Prepared/Be-Prepared.github.io.git
+cd Be-Prepared.github.io
 npm install
 npm start
 ```
@@ -188,7 +188,11 @@ The dev server runs at `http://localhost:8080/` and is reachable from other devi
 | `npm run generate-pwa-assets` | Regenerates the launcher icons from `site/public/app-icon.svg`. |
 | `npm run tunnel` | Shares your dev server over HTTPS on the internet (see below). |
 
-Pushing to `master` runs the unit tests and the browser tests, and deploys to GitHub Pages only if both pass.
+### Building and deploying
+
+`npm run build` writes the finished site to `dist/`; `npx vite preview` serves that build locally.
+
+GitHub Actions (`.github/workflows/main.yml`) builds and runs the unit and browser tests on every pull request and push. Pushes to `master` that pass are published to the `gh-pages` branch, which GitHub Pages serves at [be-prepared.github.io](https://be-prepared.github.io). Installed copies pick up the new version the next time they're opened online (see [Installing and updating](#installing-and-updating)). Dependabot proposes dependency and workflow updates weekly; Playwright is upgraded by hand because its Docker image version has to match.
 
 The app is written in TypeScript with [Fudgel](https://github.com/fidian/fudgel), an extremely lightweight web component library, plus RxJS, and built into a PWA with Vite. **[AGENTS.md](AGENTS.md) describes the project layout, conventions, and pitfalls** and is worth reading before making changes, whether you're a person or an AI agent.
 
@@ -205,7 +209,7 @@ Most tools need a real phone, and browsers only allow cameras and sensors on sec
 
 ### Debugging on a phone
 
-[Eruda](https://github.com/liriliri/eruda) is a developer console for mobile browsers. Turn it on by adding `?eruda` to the URL or by tapping the "Build Information" heading on the Info screen ten times. It turns off when you close and reopen the app, or after ten more taps. Turning it on or off reloads the page, and Eruda starts before the app so every message and error is captured. Eruda is loaded from a CDN, so it needs a network connection; it's a developer tool only.
+[Eruda](https://github.com/liriliri/eruda) is a developer console for mobile browsers. Turn it on by adding `?eruda` to the URL or by tapping the "Build Information" heading on the Info screen ten times. It turns off when you close and reopen the app, or after ten more taps. Turning it on or off reloads the page, and Eruda starts before the app so every message and error is captured. Eruda is loaded from a CDN, pinned to one version with an integrity hash (see `site/main.ts` to upgrade it), so it needs a network connection; it's a developer tool only.
 
 ### Contributing
 
