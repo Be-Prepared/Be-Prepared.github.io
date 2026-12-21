@@ -81,22 +81,18 @@ export class WaypointService {
         this._save();
     }
 
-
     private _load() {
-        const points = this._preferenceService.points.getItem();
+        const saved = this._preferenceService.points.getItem();
+        // Keep every good waypoint even when one is damaged. Rejecting the
+        // whole list would erase all of them at the next save.
+        const points = Array.isArray(saved) ? saved.filter(isValidPoint) : [];
         let maxId = 0;
 
-        if (
-            Array.isArray(points) &&
-            points.every(isValidPoint)
-        ) {
-            for (const point of points) {
-                maxId = Math.max(maxId, point.id);
-            }
-
-            this._points = points;
+        for (const point of points) {
+            maxId = Math.max(maxId, point.id);
         }
 
+        this._points = points;
         this._maxId = maxId;
     }
 

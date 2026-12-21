@@ -67,11 +67,11 @@ export class PreferenceService {
         );
         this.navigationWakeLock =
             LocalStorageService.boolean('navigationWakeLock');
-        this.points = LocalStorageService.json('points', 1, (value) => {
-            return Array.isArray(value) && value.every((item) => {
-                return typeof item === 'object' && item && 'lat' in item && 'lon' in item;
-            });
-        });
+        // WaypointService checks each point, so one damaged point doesn't
+        // cost the rest.
+        this.points = LocalStorageService.json('points', 1, (value) =>
+            Array.isArray(value)
+        );
         this.sunMoonLocation = LocalStorageService.string('sunMoonLocation');
         this.timeSystem = LocalStorageService.enum<TimeSystem>(
             'time',
