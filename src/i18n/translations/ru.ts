@@ -713,6 +713,7 @@ export const strings: LanguageData = {
     'tile.stopwatch': 'Секундомер',
     'tile.sunMoon': 'Солнце и Луна',
     'tile.timer': 'Таймер',
+    'storage.full': 'Не сохранено: память заполнена',
     'update.message': 'Доступно обновление!',
     'update.reload': 'Перезагрузить',
     'update.skip': 'При следующем запуске',

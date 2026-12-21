@@ -713,6 +713,7 @@ export const strings: LanguageData = {
     'tile.stopwatch': 'Stopwatch',
     'tile.sunMoon': 'Matahari & Bulan',
     'tile.timer': 'Timer',
+    'storage.full': 'Tidak tersimpan: penyimpanan penuh',
     'update.message': 'Pembaruan Tersedia!',
     'update.reload': 'Muat Ulang',
     'update.skip': 'Saat Dibuka Lagi',

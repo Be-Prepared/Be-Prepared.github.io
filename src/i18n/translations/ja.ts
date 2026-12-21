@@ -713,6 +713,7 @@ export const strings: LanguageData = {
     'tile.stopwatch': 'ストップウォッチ',
     'tile.sunMoon': '太陽と月',
     'tile.timer': 'タイマー',
+    'storage.full': '保存できません：ストレージがいっぱいです',
     'update.message': 'アップデートがあります！',
     'update.reload': '今すぐ再読み込み',
     'update.skip': '次回起動時',

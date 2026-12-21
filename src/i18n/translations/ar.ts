@@ -710,6 +710,7 @@ export const strings: LanguageData = {
     'tile.stopwatch': 'ساعة الإيقاف',
     'tile.sunMoon': 'الشمس والقمر',
     'tile.timer': 'المؤقت',
+    'storage.full': 'لم يتم الحفظ: مساحة التخزين ممتلئة',
     'update.message': 'يتوفر تحديث!',
     'update.reload': 'أعد التحميل الآن',
     'update.skip': 'عند التشغيل التالي',

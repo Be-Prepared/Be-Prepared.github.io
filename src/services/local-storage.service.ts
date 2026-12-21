@@ -1,3 +1,5 @@
+import { Subject } from 'rxjs';
+
 class LocalStorageMock {
     private _store = new Map<string, string>();
 
@@ -27,6 +29,10 @@ export interface LocalStorageInterface<T> {
 }
 
 export class LocalStorageService {
+    // Emits the key of each value that couldn't be saved, usually because
+    // storage is full. The app tells the person (see bootstrap.ts).
+    static readonly writeFailed = new Subject<string>();
+
     static boolean(key: string, version = 1): LocalStorageInterface<boolean> {
         return {
             getItem: () =>
@@ -120,9 +126,11 @@ export class LocalStorageService {
     static _set(key: string, value: any, version: number) {
         try {
             storage.setItem(key, JSON.stringify([version, value]));
-        } catch (_ignore) {
-            // On error, clear the storage. There was a value that ran away.
-            storage.clear();
+        } catch (error) {
+            // Only this change is lost. Everything else saved (waypoints,
+            // alarms, settings) is kept, and so is this key's old value.
+            console.error(`Could not save ${key}`, error);
+            this.writeFailed.next(key);
         }
     }
 }

@@ -647,6 +647,7 @@ export const enUS: LanguageData = {
     'tile.timer': 'Timer',
 
     // Update
+    'storage.full': 'Not saved: storage is full',
     'update.message': 'Update Available!',
     'update.reload': 'Reload Now',
     'update.skip': 'Next Launch',

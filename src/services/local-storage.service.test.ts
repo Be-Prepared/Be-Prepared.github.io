@@ -65,3 +65,28 @@ test('json values go through the validator', () => {
     storage.setItem('j', '[1,{"x":"1"}]');
     assert.equal(item.getItem(), null);
 });
+
+test('a value that does not fit is dropped and everything else is kept', async (t) => {
+    const waypoints = LocalStorageService.string('waypoints');
+    const big = LocalStorageService.string('big');
+    waypoints.setItem('home');
+    big.setItem('old');
+    const failed: string[] = [];
+    const subscription = LocalStorageService.writeFailed.subscribe((key) =>
+        failed.push(key)
+    );
+    t.after(() => subscription.unsubscribe());
+    t.mock.method(console, 'error', () => {});
+    const setItem = t.mock.method(storage, 'setItem', () => {
+        const error = new Error('The quota has been exceeded.');
+        error.name = 'QuotaExceededError';
+        throw error;
+    });
+
+    big.setItem('x'.repeat(1000));
+    setItem.mock.restore();
+
+    assert.equal(waypoints.getItem(), 'home');
+    assert.equal(big.getItem(), 'old');
+    assert.deepEqual(failed, ['big']);
+});

@@ -792,6 +792,7 @@ export const strings: LanguageData = {
     'tile.stopwatch': 'Cronómetro',
     'tile.sunMoon': 'Sol y Luna',
     'tile.timer': 'Temporizador',
+    'storage.full': 'No guardado: almacenamiento lleno',
     'update.message': '¡Actualización disponible!',
     'update.reload': 'Recargar ahora',
     'update.skip': 'Al próximo inicio',

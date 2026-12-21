@@ -704,6 +704,7 @@ export const strings: LanguageData = {
     'tile.stopwatch': '秒表',
     'tile.sunMoon': '日月',
     'tile.timer': '计时器',
+    'storage.full': '未保存：存储空间已满',
     'update.message': '有可用更新！',
     'update.reload': '立即重新加载',
     'update.skip': '下次启动时',

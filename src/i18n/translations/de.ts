@@ -715,6 +715,7 @@ export const strings: LanguageData = {
     'tile.stopwatch': 'Stoppuhr',
     'tile.sunMoon': 'Sonne & Mond',
     'tile.timer': 'Timer',
+    'storage.full': 'Nicht gespeichert: Speicher voll',
     'update.message': 'Update verfügbar!',
     'update.reload': 'Jetzt neu laden',
     'update.skip': 'Beim nächsten Start',
