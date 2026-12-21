@@ -1,0 +1,27 @@
+version: 2
+updates:
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+          interval: weekly
+      groups:
+          # One pull request for routine updates; major versions come
+          # separately because they can need migration work.
+          minor-and-patch:
+              update-types: [minor, patch]
+      ignore:
+          # The Playwright Docker image version in package.json and
+          # .github/workflows/main.yml must match, and screenshot baselines
+          # may need regenerating, so upgrade it by hand. 1.66.1 made the
+          # WebKit barcode and file transfer tests fail about one run in
+          # five (the fake camera's frames never get read), so it's held
+          # at 1.64.1 for now.
+          - dependency-name: '@playwright/test'
+
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: weekly
+      groups:
+          actions:
+              patterns: ['*']
