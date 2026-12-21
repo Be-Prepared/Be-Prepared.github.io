@@ -90,13 +90,29 @@ export class CitiesService {
 
     private _loadCities(subject: Subject<City[]>) {
         fetch('/cities.txt')
-            .then((response) => response.text())
+            .then((response) => {
+                // An error page would decode as nonsense cities.
+                if (!response.ok) {
+                    throw new Error(`City list: HTTP ${response.status}`);
+                }
+
+                return response.text();
+            })
             .then(
                 (text) => {
                     const cities = this._convertTextToCities(text);
                     subject.next(cities);
                 },
-                () => {
+                (error) => {
+                    console.error(error);
+
+                    // Forget the failure so the next search downloads the
+                    // list again instead of failing for the whole session.
+                    if (this._citiesSubject === subject) {
+                        this._citiesSubject = undefined;
+                        this._nameMapObservable = undefined;
+                    }
+
                     subject.next([]);
                 }
             );

@@ -10,18 +10,26 @@ afterEach(() => {
     globalThis.fetch = realFetch;
 });
 
-function serve(text: string | Error) {
+let requests = 0;
+
+function serve(text: string | Error, status = 200) {
+    requests = 0;
     globalThis.fetch = (async () => {
+        requests += 1;
+
         if (text instanceof Error) {
             throw text;
         }
 
-        return new Response(text);
+        return new Response(text, { status });
     }) as typeof fetch;
 }
 
+const CITIES = () =>
+    readFileSync(new URL('../../site/public/cities.txt', import.meta.url), 'utf8');
+
 test('the bundled city list decodes to the right places', async () => {
-    serve(readFileSync(new URL('../../site/public/cities.txt', import.meta.url), 'utf8'));
+    serve(CITIES());
     const service = new CitiesService();
     const minneapolis = await firstValueFrom(service.getCityByName(' MINNEAPOLIS '));
     assert.ok(minneapolis);
@@ -34,7 +42,7 @@ test('the bundled city list decodes to the right places', async () => {
 });
 
 test('cities can be found with or without accents', async () => {
-    serve(readFileSync(new URL('../../site/public/cities.txt', import.meta.url), 'utf8'));
+    serve(CITIES());
     const service = new CitiesService();
     const plain = await firstValueFrom(service.getCityByName('A Coruna'));
     const accented = await firstValueFrom(service.getCityByName('a coruña'));
@@ -42,9 +50,32 @@ test('cities can be found with or without accents', async () => {
     assert.deepEqual(accented, plain);
 });
 
-test('a failed download gives an empty list', async () => {
+test('a failed download gives an empty list', async (t) => {
+    t.mock.method(console, 'error', () => {});
     serve(new Error('offline'));
     const service = new CitiesService();
     assert.equal((await firstValueFrom(service.getCitiesObservable())).length, 0);
     assert.equal(await firstValueFrom(service.getCityByName('Tokyo')), null);
+});
+
+test('an error page is not read as a city list', async (t) => {
+    t.mock.method(console, 'error', () => {});
+    serve('<!doctype html><html><body>Page not found</body></html>', 404);
+    const service = new CitiesService();
+    assert.equal((await firstValueFrom(service.getCitiesObservable())).length, 0);
+});
+
+test('a failed download is tried again the next time', async (t) => {
+    t.mock.method(console, 'error', () => {});
+    serve('Service unavailable for a while', 503);
+    const service = new CitiesService();
+    assert.equal(await firstValueFrom(service.getCityByName('Tokyo')), null);
+    assert.equal(requests, 1);
+
+    serve(CITIES());
+    assert.ok(await firstValueFrom(service.getCityByName('Tokyo')));
+    assert.equal(requests, 1);
+    // Once loaded, the list is kept.
+    assert.ok(await firstValueFrom(service.getCityByName('Paris')));
+    assert.equal(requests, 1);
 });
