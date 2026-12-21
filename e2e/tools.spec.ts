@@ -1,36 +1,14 @@
-import { blockedCamera, expectNoHorizontalScroll, watchErrors } from './helpers';
+import {
+    blockedCamera,
+    expectNoHorizontalScroll,
+    TOOLS,
+    watchErrors,
+} from './helpers';
 import { expect, test } from '@playwright/test';
 
 // Every tile route should open without errors and show either the tool or
 // an explanation of why it can't run here. Hardware is blocked so results
 // don't depend on the machine.
-const TOOLS = [
-    'flashlight',
-    'frontLight',
-    'alarm',
-    'alarm-clock',
-    'magnifier',
-    'mirror',
-    'compass',
-    'location',
-    'pedometer',
-    'speed',
-    'level',
-    'picture-hanging',
-    'protractor',
-    'ruler',
-    'barcode-reader',
-    'nfc',
-    'sound-level',
-    'heart-rate',
-    'metal-detector',
-    'timer',
-    'stopwatch',
-    'sun-moon',
-    'file-transfer',
-    'large-text',
-    'info',
-];
 
 for (const tool of TOOLS) {
     test(`${tool} opens cleanly`, async ({ page }) => {

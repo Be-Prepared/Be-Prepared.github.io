@@ -37,8 +37,7 @@
         "typescript": "^7.1.2",
         "vite": "^8.4.5",
         "vite-plugin-pwa": "^2.0.0",
-        "vite-plugin-simple-html": "^1.1.0",
-        "vite-plugin-version-mark": "^0.2.2"
+        "vite-plugin-simple-html": "^1.1.0"
     },
     "dependencies": {
         "@lit-labs/rollup-plugin-minify-html-literals": "^0.2.0",

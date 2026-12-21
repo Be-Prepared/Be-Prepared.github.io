@@ -1,9 +1,43 @@
-import { defineConfig } from 'vite';
+import { defineConfig, Plugin } from 'vite';
+import { execSync } from 'child_process';
 import minifyHTML from '@lit-labs/rollup-plugin-minify-html-literals';
 import { resolve } from 'path';
 import simpleHtmlPlugin from 'vite-plugin-simple-html';
-import { vitePluginVersionMark } from 'vite-plugin-version-mark';
 import { VitePWA } from 'vite-plugin-pwa';
+import { CONTENT_SECURITY_POLICY } from './src/content-security-policy';
+
+// The git commit, shown in Info.
+function gitCommit() {
+    try {
+        return execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim();
+    } catch (_ignore) {
+        return 'unknown';
+    }
+}
+
+// Adds the Content Security Policy to every page of the build, right after
+// the character set. Not in the dev server, whose live reloading needs a
+// WebSocket and inline scripts.
+function contentSecurityPolicy(): Plugin {
+    const tag = `<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}">`;
+
+    return {
+        name: 'content-security-policy',
+        apply: 'build',
+        transformIndexHtml: {
+            order: 'post',
+            handler: (html) => {
+                const after = [/<meta charset="[^"]*"\s*\/?>/i, /<head>/i].find(
+                    (pattern) => pattern.test(html)
+                );
+
+                return after
+                    ? html.replace(after, (match) => match + tag)
+                    : tag + html;
+            },
+        },
+    };
+}
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -24,6 +58,7 @@ export default defineConfig({
     },
     clearScreen: false,
     define: {
+        __BE_PREPARED_VERSION__: JSON.stringify(gitCommit()),
         __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
         __NODE_VERSION__: JSON.stringify(process.version),
         __HOST_PLATFORM__: JSON.stringify(process.platform),
@@ -34,12 +69,7 @@ export default defineConfig({
         exclude: ['@undecaf/zbar-wasm'],
     },
     plugins: [
-        vitePluginVersionMark({
-            ifGitSHA: true,
-            ifLog: false,
-            ifGlobal: true,
-            ifMeta: false,
-        }),
+        contentSecurityPolicy(),
         minifyHTML(), // Also minifies CSS
         simpleHtmlPlugin({
             minify: true,

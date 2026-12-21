@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { expectNoHorizontalScroll, watchErrors } from './helpers';
+import {
+    expectNoHorizontalScroll,
+    watchCspViolations,
+    watchErrors,
+} from './helpers';
 
 test('home screen lists the tools', async ({ page }) => {
     const errors = watchErrors(page);
@@ -94,9 +98,13 @@ test('the debug console only runs the exact file it was pinned to', async ({
             headers: { 'access-control-allow-origin': '*' },
         })
     );
+    // The Content Security Policy allows the pinned file; the hash is what
+    // refuses this one.
+    const violations = await watchCspViolations(page);
     await page.goto('/?eruda');
     await expect(page.locator('app-index-tile').first()).toBeVisible();
     expect(await page.evaluate(() => (window as any).tampered)).toBeUndefined();
+    expect(violations).toEqual([]);
     const script = page.locator('script[src*="cdn.jsdelivr.net"]');
     await expect(script).toHaveAttribute('integrity', /^sha384-/);
     await expect(script).toHaveAttribute('src', /eruda@\d+\.\d+\.\d+\//);

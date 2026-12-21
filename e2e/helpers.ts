@@ -81,6 +81,35 @@ export async function blockedCamera(page: Page) {
     await page.addInitScript(installCameraFake, 'blocked' as const);
 }
 
+// Every tile route.
+export const TOOLS = [
+    'flashlight',
+    'frontLight',
+    'alarm',
+    'alarm-clock',
+    'magnifier',
+    'mirror',
+    'compass',
+    'location',
+    'pedometer',
+    'speed',
+    'level',
+    'picture-hanging',
+    'protractor',
+    'ruler',
+    'barcode-reader',
+    'nfc',
+    'sound-level',
+    'heart-rate',
+    'metal-detector',
+    'timer',
+    'stopwatch',
+    'sun-moon',
+    'file-transfer',
+    'large-text',
+    'info',
+];
+
 // Collects uncaught errors so each test can assert there were none.
 export function watchErrors(page: Page) {
     const errors: string[] = [];
@@ -209,4 +238,28 @@ function installManyCameras() {
 
 export async function manyCameras(page: Page) {
     await page.addInitScript(installManyCameras);
+}
+
+// Records everything the Content Security Policy blocks. Install before the
+// first page load. Browsers report a violation as an event and in the
+// console; both are watched in case one of them is missed.
+export async function watchCspViolations(page: Page) {
+    const violations: string[] = [];
+    await page.exposeFunction('__cspViolation', (text: string) =>
+        violations.push(text)
+    );
+    await page.addInitScript(() => {
+        document.addEventListener('securitypolicyviolation', (event) =>
+            (window as any).__cspViolation(
+                `${event.effectiveDirective} blocked ${event.blockedURI || 'inline code'}`
+            )
+        );
+    });
+    page.on('console', (message) => {
+        if (/content[- ]security[- ]policy/i.test(message.text())) {
+            violations.push(message.text());
+        }
+    });
+
+    return violations;
 }
