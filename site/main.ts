@@ -24,7 +24,13 @@ const startApp = () => {
 
 // Enable Eruda (a developer console) when "eruda" is in the URL or flagged via
 // sessionStorage (Info's build information header toggles it with 10 taps).
-const src = '//cdn.jsdelivr.net/npm/eruda';
+// Pinned with a hash so a changed or compromised CDN file can't run with the
+// app's permissions. To upgrade, change the version and replace the hash with
+// the output of:
+// curl -sL <src> | openssl dgst -sha384 -binary | openssl base64 -A
+const src = 'https://cdn.jsdelivr.net/npm/eruda@3.4.3/eruda.js';
+const integrity =
+    'sha384-weDBY9jeIj4NqaiZF9f6PMAMMY4lIu+0CAI+TjBIE73RctCQOxDoEHltYnstRszI';
 const eruda = 'eruda';
 let erudaFlagged = false;
 
@@ -41,6 +47,8 @@ if (window.location.toString().indexOf(eruda) >= 0 || erudaFlagged) {
 
     const script = document.createElement('script');
     script.src = src;
+    script.integrity = integrity;
+    script.crossOrigin = 'anonymous';
     script.onload = () => {
         try {
             (window as any).eruda.init();

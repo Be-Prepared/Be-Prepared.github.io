@@ -81,3 +81,23 @@ test('long-press and drag moves the other tiles out of the way', async ({
     await expect(tiles.first()).toBeVisible();
     expect(await tiles.evaluateAll((all) => all.map((t) => t.id))).toEqual(after);
 });
+
+test('the debug console only runs the exact file it was pinned to', async ({
+    page,
+}) => {
+    // Stand in for the CDN with a changed file. It must be refused, and the
+    // app must still start.
+    await page.route('**/cdn.jsdelivr.net/**', (route) =>
+        route.fulfill({
+            body: 'window.tampered = true; window.eruda = { init() {} };',
+            contentType: 'application/javascript',
+            headers: { 'access-control-allow-origin': '*' },
+        })
+    );
+    await page.goto('/?eruda');
+    await expect(page.locator('app-index-tile').first()).toBeVisible();
+    expect(await page.evaluate(() => (window as any).tampered)).toBeUndefined();
+    const script = page.locator('script[src*="cdn.jsdelivr.net"]');
+    await expect(script).toHaveAttribute('integrity', /^sha384-/);
+    await expect(script).toHaveAttribute('src', /eruda@\d+\.\d+\.\d+\//);
+});
