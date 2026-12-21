@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { afterEach, test } from 'node:test';
+import { CitiesService } from './cities.service';
+import { firstValueFrom } from 'rxjs';
+import { readFileSync } from 'node:fs';
+
+const realFetch = globalThis.fetch;
+
+afterEach(() => {
+    globalThis.fetch = realFetch;
+});
+
+function serve(text: string | Error) {
+    globalThis.fetch = (async () => {
+        if (text instanceof Error) {
+            throw text;
+        }
+
+        return new Response(text);
+    }) as typeof fetch;
+}
+
+test('the bundled city list decodes to the right places', async () => {
+    serve(readFileSync(new URL('../../site/public/cities.txt', import.meta.url), 'utf8'));
+    const service = new CitiesService();
+    const minneapolis = await firstValueFrom(service.getCityByName(' MINNEAPOLIS '));
+    assert.ok(minneapolis);
+    assert.ok(Math.abs(minneapolis.lat - 44.98) < 0.01, `${minneapolis.lat}`);
+    assert.ok(Math.abs(minneapolis.lon - -93.26) < 0.01, `${minneapolis.lon}`);
+    const tokyo = await firstValueFrom(service.getCityByName('Tokyo'));
+    assert.ok(tokyo && Math.abs(tokyo.lat - 35.69) < 0.01);
+    assert.ok(Math.abs(tokyo.lon - 139.69) < 0.01);
+    assert.equal(await firstValueFrom(service.getCityByName('Nowhere')), null);
+});
+
+test('cities can be found with or without accents', async () => {
+    serve(readFileSync(new URL('../../site/public/cities.txt', import.meta.url), 'utf8'));
+    const service = new CitiesService();
+    const plain = await firstValueFrom(service.getCityByName('A Coruna'));
+    const accented = await firstValueFrom(service.getCityByName('a coruña'));
+    assert.ok(plain);
+    assert.deepEqual(accented, plain);
+});
+
+test('a failed download gives an empty list', async () => {
+    serve(new Error('offline'));
+    const service = new CitiesService();
+    assert.equal((await firstValueFrom(service.getCitiesObservable())).length, 0);
+    assert.equal(await firstValueFrom(service.getCityByName('Tokyo')), null);
+});
