@@ -4,7 +4,7 @@ import minifyHTML from '@lit-labs/rollup-plugin-minify-html-literals';
 import { resolve } from 'path';
 import simpleHtmlPlugin from 'vite-plugin-simple-html';
 import { VitePWA } from 'vite-plugin-pwa';
-import { CONTENT_SECURITY_POLICY } from './src/content-security-policy.ts';
+import { contentSecurityPolicyScript } from './src/content-security-policy-script.ts';
 
 // The git commit, shown in Info.
 function gitCommit() {
@@ -15,15 +15,23 @@ function gitCommit() {
     }
 }
 
-// Adds the Content Security Policy to every page of the build, right after
-// the character set. Not in the dev server, whose live reloading needs a
-// WebSocket and inline scripts.
+// Writes csp.js, which adds the Content Security Policy (see
+// src/content-security-policy-script.ts), and loads it first on every page,
+// right after the character set. Not in the dev server, whose live
+// reloading needs a WebSocket and inline scripts.
 function contentSecurityPolicy(): Plugin {
-    const tag = `<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}">`;
+    const tag = '<script src="/csp.js"></script>';
 
     return {
         name: 'content-security-policy',
         apply: 'build',
+        generateBundle() {
+            this.emitFile({
+                type: 'asset',
+                fileName: 'csp.js',
+                source: contentSecurityPolicyScript(),
+            });
+        },
         transformIndexHtml: {
             order: 'post',
             handler: (html) => {

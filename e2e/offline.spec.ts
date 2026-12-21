@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { expectPolicy } from './helpers';
+import { CONTENT_SECURITY_POLICY } from '../src/content-security-policy';
 
 // The app must work with no network once it has been opened. These tests
 // let the service worker install, cut the network, and check that the app
@@ -20,6 +22,8 @@ test('works offline after the first visit', async ({ page, context, browserName 
         return [...text.matchAll(/url:"([^"]+)"/g)].map((m) => '/' + m[1]);
     });
     expect(precached).toContain('/cities.txt');
+    // It adds the Content Security Policy to every page.
+    expect(precached).toContain('/csp.js');
     expect(precached.some((url) => url.endsWith('.wasm'))).toBe(true);
     expect(precached.some((url) => url.endsWith('.mjs'))).toBe(true);
     expect(precached).toContain('/compass-rose.svg');
@@ -36,6 +40,7 @@ test('works offline after the first visit', async ({ page, context, browserName 
     await context.setOffline(true);
     await page.reload();
     await expect(page.locator('app-index-tile').first()).toBeVisible();
+    await expectPolicy(page, CONTENT_SECURITY_POLICY);
 
     const failed = await page.evaluate(async (urls) => {
         const bad: string[] = [];
@@ -59,4 +64,5 @@ test('works offline after the first visit', async ({ page, context, browserName 
     // A tool route loads offline too (served by the app shell).
     await page.goto('/compass');
     await expect(page.getByRole('button', { name: 'Back' }).first()).toBeVisible();
+    await expectPolicy(page, CONTENT_SECURITY_POLICY);
 });

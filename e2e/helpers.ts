@@ -243,6 +243,28 @@ export async function manyCameras(page: Page) {
 // Records everything the Content Security Policy blocks. Install before the
 // first page load. Browsers report a violation as an event and in the
 // console; both are watched in case one of them is missed.
+// The policy csp.js added to the page. It must be the only one: a second
+// policy would be enforced as well.
+export async function expectPolicy(page: Page, policy: string) {
+    const metas = page.locator('meta[http-equiv="Content-Security-Policy"]');
+    await expect(metas).toHaveCount(1);
+    await expect(metas).toHaveAttribute('content', policy);
+    // Added right after csp.js, so nothing else on the page came first.
+    expect(
+        await page.evaluate(() => {
+            const meta = document.querySelector(
+                'meta[http-equiv="Content-Security-Policy"]'
+            );
+            const script = meta?.previousElementSibling;
+
+            return (
+                meta?.parentElement === document.head &&
+                script?.getAttribute('src') === '/csp.js'
+            );
+        })
+    ).toBe(true);
+}
+
 export async function watchCspViolations(page: Page) {
     const violations: string[] = [];
     await page.exposeFunction('__cspViolation', (text: string) =>

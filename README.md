@@ -11,6 +11,7 @@ A toolbox of 24 everyday tools in one small app: flashlight, compass, level, mag
 * Nothing uses the internet once the app is loaded. There are no accounts, ads, analytics, or trackers.
 * Nothing you do leaves your device. Camera, microphone, and sensor data are processed on the spot and never recorded or sent anywhere.
 * The only things saved are your own settings and data (waypoints, alarms, ruler calibration), in your browser's local storage.
+* The browser enforces this: a strict Content Security Policy only lets the app load its own files and refuses requests to anywhere else (the one exception is the pinned debug console described below, and only when you turn it on).
 * The code is open. Please feel free to audit it.
 
 ## Installing and updating
@@ -191,6 +192,8 @@ The dev server runs at `http://localhost:8080/` and is reachable from other devi
 ### Building and deploying
 
 `npm run build` writes the finished site to `dist/`; `npx vite preview` serves that build locally.
+
+GitHub Pages can't send headers, so the build adds the Content Security Policy (`src/content-security-policy.ts`) with a small script, `csp.js`, loaded first on every page. It adds the policy before anything else loads. Safari 15 and older (every iOS browser on iOS 15 and older) don't understand `'wasm-unsafe-eval'`, which the barcode reader's WebAssembly needs, so those browsers alone also get `'unsafe-eval'`. The dev server (`npm start`) runs without the policy, since live reloading needs inline scripts.
 
 GitHub Actions (`.github/workflows/main.yml`) builds and runs the unit and browser tests on every pull request and push. Pushes to `master` that pass are published to the `gh-pages` branch, which GitHub Pages serves at [be-prepared.github.io](https://be-prepared.github.io). Installed copies pick up the new version the next time they're opened online (see [Installing and updating](#installing-and-updating)). Dependabot proposes dependency and workflow updates weekly; Playwright is upgraded by hand because its Docker image version has to match.
 
