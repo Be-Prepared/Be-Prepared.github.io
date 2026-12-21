@@ -12,7 +12,7 @@ An offline PWA toolbox (flashlight, compass, level, timers, and more). TypeScrip
 ## Commands
 
 * `npm install`, then `npm start` (dev server on port 8080, exposed on the LAN).
-* `npm test` type checks the tests (`tsconfig.test.json`) and runs them with Node's built-in test runner (`node:test` and `node:assert/strict`), loading TypeScript through `tsx`. Tests are `src/**/*.test.ts`. CI runs them before building and deploying `master` to GitHub Pages. Requires Node 22 or newer.
+* `npm test` type checks the tests (`tsconfig.test.json`) and runs them with Node's built-in test runner (`node:test` and `node:assert/strict`), loading TypeScript through `tsx`. Tests are `src/**/*.test.ts`. CI runs them before building and deploying `master` to GitHub Pages. Requires Node 22.13 or newer.
 * `npx tsc --noEmit -p .` type checks the app. Test files are excluded there because they use Node's types; `tsconfig.test.json` covers them. `npm run build` type checks and builds.
 * `npm run generate-pwa-assets` regenerates launcher icons from `site/public/app-icon.svg`.
 * `npm run test:e2e:docker` runs the Playwright browser tests (`e2e/`) in Chromium, Firefox, and WebKit inside Playwright's Docker image, which is what CI uses. Screenshot baselines live in `e2e/__screenshots__/<project>/`; regenerate them with `npm run test:e2e:docker -- --update-snapshots` after an intended visual change, and look at the new images before committing. Keep the image version in `package.json`, `.github/workflows/main.yml`, and `@playwright/test` in step.
