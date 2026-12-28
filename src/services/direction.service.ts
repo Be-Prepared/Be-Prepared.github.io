@@ -64,6 +64,7 @@ export class DirectionService {
         return `${rounded}°`;
     }
 
+    // Uses the translated compass point: "N" is south in Vietnamese.
     toHeadingDirection(direction: number, precision = 2): string {
         if (isNaN(direction)) {
             return '';
@@ -71,7 +72,7 @@ export class DirectionService {
 
         const rounded = this.standardize360(Math.round(direction));
 
-        return `${this.toHeading(rounded)} ${this.toCompassPoint(
+        return `${this.toHeading(rounded)} ${this.compassPointLabel(
             rounded,
             precision
         )}`;

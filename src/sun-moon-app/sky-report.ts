@@ -109,6 +109,25 @@ export function computeSkyReport(
         times[name] = timeOrNull(sunTimes[name]);
     }
 
+    // The day shown is midnight to midnight on this device. For a place far
+    // from its time zone that holds one day's sunset and then the next day's
+    // sunrise, so the length of daylight comes from the solar day around the
+    // noon shown instead. Without a sunrise or sunset all day, the length has
+    // to agree with the "does not set" or "does not rise" note.
+    const solarDay =
+        sunTimes.alwaysUp || sunTimes.alwaysDown
+            ? sunTimes
+            : SunCalc.getTimes(sunTimes.solarNoon, lat, lon);
+    let { sunrise, sunset } = solarDay;
+
+    // Next to the midnight sun, the sun can rise and then stay up past the
+    // end of the solar day, or have been up since before it began.
+    if (sunrise && !sunset) {
+        sunset = new Date(sunTimes.solarNoon.getTime() + DAY_MS / 2);
+    } else if (sunset && !sunrise) {
+        sunrise = new Date(sunTimes.solarNoon.getTime() - DAY_MS / 2);
+    }
+
     // suncalc's nadir is the one before solar noon, which can fall on the
     // previous day. The one after noon is then the lowest sun of this day.
     if (
@@ -160,8 +179,8 @@ export function computeSkyReport(
             alwaysUp: !!sunTimes.alwaysUp,
             azimuth: sunNow.azimuth,
             dayLength: dayLength(
-                sunTimes.sunrise,
-                sunTimes.sunset,
+                sunrise,
+                sunset,
                 !!sunTimes.alwaysUp,
                 !!sunTimes.alwaysDown
             ),

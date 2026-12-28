@@ -50,6 +50,72 @@ test('cities can be found with or without accents', async () => {
     assert.deepEqual(accented, plain);
 });
 
+test('local spellings find the city whatever their case', async () => {
+    serve(CITIES());
+    const service = new CitiesService();
+    const expected: [string, string][] = [
+        ['İstanbul', 'Istanbul'],
+        ['İSTANBUL', 'Istanbul'],
+        ['İZMİR', 'Izmir'],
+        ['ığdır', 'Igdir'],
+        ['IĞDIR', 'Igdir'],
+        ['Hà Nội', 'Hanoi'],
+        ['Hải Phòng', 'Haiphong'],
+        ['Đà Nẵng', 'Da Nang'],
+        ['Đà Lạt', 'Da Lat'],
+        ['Hồ Chí Minh', 'Ho Chi Minh City'],
+        ['TP. Hồ Chí Minh', 'Ho Chi Minh City'],
+        ['Sài Gòn', 'Ho Chi Minh City'],
+        ['Thành phố Hồ Chí Minh', 'Ho Chi Minh City'],
+        ['TP.HCM', 'Ho Chi Minh City'],
+        // Only some of the accents, or the accented spelling hyphenated.
+        ['Jalál Abad', 'Jalal-Abad'],
+        ['Białoleka', 'Bialoleka'],
+        ['Bad Homburg-vor-der-Höhe', 'Bad Homburg vor der Hoehe'],
+        // The Icelandic letter (U+00D0) that looks like the Vietnamese one.
+        ['\u00d0à Nẵng', 'Da Nang'],
+        // Other cities have the same letters without the space.
+        ['Co Do', 'Cờ Đỏ'],
+        ['jalal abad', 'Jalal-Abad'],
+        ['San  José', 'San José'],
+        // Typed with separate accents, as some keyboards do.
+        ['San José'.normalize('NFD'), 'San José'],
+        ['Hà Nội'.normalize('NFD'), 'Hanoi'],
+    ];
+
+    for (const [typed, name] of expected) {
+        const city = await firstValueFrom(service.getCityByName(typed));
+        assert.equal(city?.name, name, typed);
+    }
+});
+
+test('an exact name wins over one that only differs by accents', async () => {
+    serve(CITIES());
+    const service = new CitiesService();
+
+    for (const name of [
+        'San Jose',
+        'San José',
+        'Los Angeles',
+        'Los Ángeles',
+        // Without a space, the folded name is the same as the plain one.
+        'Bari',
+        'Bāri',
+        'Raipur',
+        'Rāipur',
+    ]) {
+        const city = await firstValueFrom(service.getCityByName(name));
+        assert.equal(city?.name, name);
+    }
+});
+
+test('text without letters or digits finds nothing', async () => {
+    serve(CITIES());
+    const service = new CitiesService();
+    assert.equal(await firstValueFrom(service.getCityByName('')), null);
+    assert.equal(await firstValueFrom(service.getCityByName(' - ° ')), null);
+});
+
 test('a failed download gives an empty list', async (t) => {
     t.mock.method(console, 'error', () => {});
     serve(new Error('offline'));

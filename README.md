@@ -87,7 +87,7 @@ What each tool needs is listed after the description. Tools are only hidden from
 
 ## Languages
 
-Be Prepared is available in English, Arabic, Chinese (Simplified), French, German, Indonesian, Japanese, Portuguese, Russian, and Spanish. It uses the first language in your browser's list that it has, and you can pick another on the Info screen. Every language is stored on the phone, so switching works offline.
+Be Prepared is available in English, Arabic, Chinese (Simplified), French, German, Indonesian, Japanese, Portuguese, Russian, Spanish, Turkish, and Vietnamese. It uses the first language in your browser's list that it has, and you can pick another on the Info screen. Every language is stored on the phone, so switching works offline.
 
 **Help wanted:** the translations other than English were machine-assisted and haven't been reviewed by native speakers yet. If you spot an awkward or wrong phrase, or want to add a language, please [open an issue](https://github.com/Be-Prepared/Be-Prepared.github.io/issues) or a pull request. Translations are in `src/i18n/translations/`, one file per language, with the English in `src/i18n/en-us.ts` and the `*.i18n.ts` file next to each tool. `npm test` checks that every language has every string with the same `{{placeholders}}` and HTML tags.
 
@@ -161,7 +161,7 @@ Map apps don't agree on how to read a shared location. Notably, iPhones don't op
 
 ### Major cities
 
-Sun & Moon can look up about 10,000 of the world's largest cities by name. Use just the city name ("Minneapolis", not "Minneapolis, MN"). The list starts with every city of 15,000 people or more, keeps the most populated city when names repeat, then keeps the largest 10,000. Coordinates are packed with a base-92-style encoding to keep the app small.
+Sun & Moon can look up about 10,000 of the world's largest cities by name. Use just the city name ("Minneapolis", not "Minneapolis, MN"). Case, accents, spaces, and punctuation don't matter, so "İstanbul" and "Hà Nội" work, and Ho Chi Minh City can also be found as "Hồ Chí Minh" or "Sài Gòn". The list starts with every city of 15,000 people or more, keeps the most populated city when names repeat, then keeps the largest 10,000. Coordinates are packed with a base-92-style encoding to keep the app small.
 
 ## For developers
 

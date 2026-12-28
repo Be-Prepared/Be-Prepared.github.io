@@ -7,6 +7,39 @@ export interface City extends LatLon {
     name: string; // The preferred name/spelling
 }
 
+// Local names too different from the list's spelling to match by themselves,
+// both written the way foldName() leaves them, without spaces.
+const OTHER_NAMES: [string, string][] = [
+    ['hochiminh', 'hochiminhcity'],
+    ['saigon', 'hochiminhcity'],
+    ['thanhphohochiminh', 'hochiminhcity'],
+    ['tphochiminh', 'hochiminhcity'],
+    ['tphcm', 'hochiminhcity'],
+];
+
+// Reduces a name to plain lower case words, so "İstanbul" finds Istanbul and
+// "Jalal Abad" finds Jalal-Abad. Not toLocaleLowerCase(): the result must not
+// depend on the phone's language.
+export function foldName(name: string) {
+    return (
+        name
+            .normalize('NFD')
+            .replace(/\p{M}/gu, '')
+            .toLowerCase()
+            // Letters that don't decompose into a base letter and a mark.
+            .replace(/ı/g, 'i')
+            .replace(/[đð]/g, 'd')
+            .replace(/ł/g, 'l')
+            .replace(/[^\p{L}\p{N}]+/gu, ' ')
+            .trim()
+    );
+}
+
+// "Hà Nội" is listed as Hanoi, so spaces may differ too.
+function withoutSpaces(folded: string) {
+    return folded.replace(/ /g, '');
+}
+
 export class CitiesService {
     private _citiesSubject?: ReplaySubject<City[]>;
     private _nameMapObservable?: Observable<Map<string, City>>;
@@ -14,7 +47,13 @@ export class CitiesService {
     getCityByName(name: string) {
         return this.getNameMapObservable().pipe(
             map((cities) => {
-                const city = cities.get(name.trim().toLowerCase());
+                // Some keyboards type an accent as a separate character.
+                const typed = name.normalize('NFC').trim().replace(/\s+/g, ' ');
+                const folded = foldName(name);
+                const city =
+                    cities.get(typed.toLowerCase()) ||
+                    cities.get(folded) ||
+                    cities.get(withoutSpaces(folded));
 
                 return city
                     ? {
@@ -47,6 +86,37 @@ export class CitiesService {
                         if (city.ascii) {
                             map.set(city.ascii.toLowerCase(), city);
                         }
+                    }
+
+                    // Folded names only fill gaps, so typing a name exactly
+                    // still tells San José from San Jose. Spaces go last, so
+                    // "Co Do" is Cờ Đỏ and not Codó.
+                    const addMissing = (key: string, city?: City) => {
+                        if (city && !map.has(key)) {
+                            map.set(key, city);
+                        }
+                    };
+
+                    const folded: [string, City][] = [];
+
+                    for (const city of cities) {
+                        folded.push([foldName(city.name), city]);
+
+                        if (city.ascii) {
+                            folded.push([foldName(city.ascii), city]);
+                        }
+                    }
+
+                    for (const [key, city] of folded) {
+                        addMissing(key, city);
+                    }
+
+                    for (const [key, city] of folded) {
+                        addMissing(withoutSpaces(key), city);
+                    }
+
+                    for (const [other, listed] of OTHER_NAMES) {
+                        addMissing(other, map.get(listed));
                     }
 
                     return map;

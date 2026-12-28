@@ -1,4 +1,7 @@
 import { DirectionService } from './direction.service';
+import { I18nService } from '../i18n/i18n.service';
+import { diOverride } from '../di';
+import { strings as vietnamese } from '../i18n/translations/vi';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -115,3 +118,19 @@ for (const scenario of toCompassPointScenarios) {
         );
     });
 }
+
+test('toHeadingDirection uses the compass points of the language shown', () => {
+    assert.equal(directionService.toHeadingDirection(180.2), '180° S');
+
+    const i18n = new I18nService();
+    i18n.get = (key: string) => vietnamese[key];
+    diOverride(I18nService, i18n);
+
+    try {
+        // "N" is south (Nam) in Vietnamese, so an English "N" would mislead.
+        assert.equal(directionService.toHeadingDirection(0), '0° B');
+        assert.equal(directionService.toHeadingDirection(180), '180° N');
+    } finally {
+        diOverride(I18nService, new I18nService());
+    }
+});
