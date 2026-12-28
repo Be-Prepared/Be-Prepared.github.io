@@ -68,6 +68,105 @@ test('computeSkyReport positions are in degrees', () => {
     assert.ok(evening.moon.azimuth >= 0 && evening.moon.azimuth < 360);
 });
 
+test('day length does not depend on the time zone of the device', () => {
+    // Every longitude, so whatever zone the tests run in, some of these
+    // places have their night in the middle of the device's day.
+    let splitDays = 0;
+
+    for (let lon = -180; lon < 180; lon += 15) {
+        const { sun } = computeSkyReport(
+            new Date(2026, 11, 27, 12),
+            41.01,
+            lon
+        );
+
+        if (sun.times.sunset! < sun.times.sunrise!) {
+            splitDays += 1;
+        }
+
+        // About 9 h 10 min of daylight in Istanbul in late December.
+        assert.ok(
+            Math.abs(sun.dayLength! - (9 * HOUR_MS + 10 * MINUTE_MS)) <
+                5 * MINUTE_MS,
+            `${lon}: ${sun.dayLength! / HOUR_MS} h`
+        );
+    }
+
+    assert.ok(splitDays > 0);
+});
+
+test('day length agrees with the note when the sun never sets or rises', () => {
+    let up = 0;
+    let down = 0;
+
+    // Around the first and last days of midnight sun and polar night, when
+    // the device's day and the place's solar day can disagree.
+    for (const [month, lat] of [
+        [5, 66],
+        [11, 67.4],
+    ]) {
+        for (let day = 1; day <= 30; day += 1) {
+            for (let lon = -180; lon < 180; lon += 30) {
+                const { sun } = computeSkyReport(
+                    new Date(2026, month, day, 12),
+                    lat,
+                    lon
+                );
+
+                if (sun.alwaysUp) {
+                    up += 1;
+                    assert.equal(sun.dayLength, DAY_MS, `${day} ${lon}`);
+                } else if (sun.alwaysDown) {
+                    down += 1;
+                    assert.equal(sun.dayLength, 0, `${day} ${lon}`);
+                }
+            }
+        }
+    }
+
+    assert.ok(up > 0);
+    assert.ok(down > 0);
+});
+
+test('day length on the days around the midnight sun', () => {
+    // Longitudes in every zone, so some solar days have only a sunrise or
+    // only a sunset wherever the tests run.
+    const seasons = [
+        // Tromsø's latitude, until the sun stays up in the middle of May...
+        (step: number) => new Date(2026, 4, 1 + step, 12),
+        // ...and backward from August until it does again in late July.
+        (step: number) => new Date(2026, 7, 10 - step, 12),
+    ];
+
+    for (const dateAt of seasons) {
+        for (let lon = -180; lon < 180; lon += 10) {
+            let previous = 0;
+            let unknown = 0;
+
+            for (let step = 0; step < 25; step += 1) {
+                const date = dateAt(step);
+                const { sun } = computeSkyReport(date, 69.65, lon);
+                const where = `${date.toDateString()} ${lon}`;
+
+                // Only for the one day that shows a sunrise or sunset of the
+                // day before or after, while the sun stays up around noon.
+                if (sun.dayLength === null) {
+                    unknown += 1;
+                    assert.ok(previous > 23 * HOUR_MS, where);
+                    continue;
+                }
+
+                assert.ok(sun.dayLength >= previous, where);
+                assert.ok(sun.dayLength <= DAY_MS, where);
+                previous = sun.dayLength;
+            }
+
+            assert.equal(previous, DAY_MS);
+            assert.ok(unknown <= 1, `${lon}: ${unknown}`);
+        }
+    }
+});
+
 test('computeSkyReport during the midnight sun', () => {
     const report = computeSkyReport(new Date(2026, 5, 21, 12), 78.22, 15.65);
 

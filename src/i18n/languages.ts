@@ -23,5 +23,7 @@ export const LANGUAGES: { [tag: string]: LanguageInfo } = {
     ja: { dir: 'ltr', load: () => import('./translations/ja').then((m) => m.strings), name: '日本語' },
     pt: { dir: 'ltr', load: () => import('./translations/pt').then((m) => m.strings), name: 'Português' },
     ru: { dir: 'ltr', load: () => import('./translations/ru').then((m) => m.strings), name: 'Русский' },
+    tr: { dir: 'ltr', load: () => import('./translations/tr').then((m) => m.strings), name: 'Türkçe' },
+    vi: { dir: 'ltr', load: () => import('./translations/vi').then((m) => m.strings), name: 'Tiếng Việt' },
     zh: { dir: 'ltr', load: () => import('./translations/zh').then((m) => m.strings), name: '简体中文' },
 };
