@@ -110,6 +110,9 @@ export default defineConfig({
                     },
                 ],
                 name: 'Be Prepared',
+                // Phones show this one under the icon. Left out, the plugin uses
+                // the package name, "be-prepared".
+                short_name: 'Be Prepared',
                 protocol_handlers: [
                     {
                         // This one should work because it is safelisted, but ...

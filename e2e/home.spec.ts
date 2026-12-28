@@ -109,3 +109,13 @@ test('the debug console only runs the exact file it was pinned to', async ({
     await expect(script).toHaveAttribute('integrity', /^sha384-/);
     await expect(script).toHaveAttribute('src', /eruda@\d+\.\d+\.\d+\//);
 });
+
+test('the installed app is called Be Prepared', async ({ page, request }) => {
+    await page.goto('/');
+    const href = await page
+        .locator('link[rel="manifest"]')
+        .getAttribute('href');
+    const manifest = await (await request.get(href!)).json();
+    expect(manifest.name).toBe('Be Prepared');
+    expect(manifest.short_name).toBe('Be Prepared');
+});
