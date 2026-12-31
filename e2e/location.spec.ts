@@ -1,4 +1,4 @@
-import { expectNoHorizontalScroll } from './helpers';
+import { expectNoHorizontalScroll, fakeClipboard } from './helpers';
 import { expect, test } from '@playwright/test';
 
 test.use({
@@ -32,6 +32,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('share sheet offers links that keep the coordinates', async ({ page }) => {
+    await fakeClipboard(page);
     await page.goto('/location-edit/1');
     await expect(page.getByRole('button', { name: 'Delete' })).toBeVisible();
     await expectNoHorizontalScroll(page);
@@ -51,6 +52,12 @@ test('share sheet offers links that keep the coordinates', async ({ page }) => {
 
     await page.getByRole('radio', { name: /^Geo link, coordinates only/ }).click();
     await expect(content).toHaveText('geo:38.8894838,-77.0352791');
+
+    await page.getByRole('button', { name: 'Copy', exact: true }).click();
+    await expect(page.locator('.toast')).toHaveText('Copied');
+    expect(await page.evaluate(() => (window as any).__copied)).toEqual([
+        'geo:38.8894838,-77.0352791',
+    ]);
 });
 
 test('a Be Prepared link adds the waypoint with its name', async ({ page }) => {

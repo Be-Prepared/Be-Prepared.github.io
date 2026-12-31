@@ -550,7 +550,6 @@ export const strings: LanguageData = {
     'location.share.be-prepared': 'Enlace de Be Prepared',
     'location.share.button': 'Compartir',
     'location.share.close': 'Cerrar',
-    'location.share.copied': 'Copiado',
     'location.share.copy': 'Copiar',
     'location.share.decimal-text': 'Coordenadas decimales (texto)',
     'location.share.display-text': 'Nombre y coordenadas (texto)',
@@ -684,6 +683,9 @@ export const strings: LanguageData = {
     'shared.access.unavailable.heading': 'No disponible',
     'shared.access.unavailable.message':
         'Este dispositivo no tiene el hardware que necesita esta herramienta.',
+    'shared.copied': 'Copiado',
+    'shared.copyFailed': 'No se pudo copiar',
+    'shared.copyLink': 'Copiar enlace',
     'shared.prettyInput.close': 'Cerrar ayuda',
     'shared.cameraNumber': 'Cámara {{n}} de {{count}}',
     'shared.switchCamera': 'Cambiar de cámara',

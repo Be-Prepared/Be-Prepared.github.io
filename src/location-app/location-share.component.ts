@@ -3,12 +3,12 @@ import {
     SHARE_FORMATS,
     ShareFormatId,
 } from './share-formats';
+import { ClipboardService } from '../services/clipboard.service';
 import { component, css, emit, html } from 'fudgel';
 import { CoordinateService } from '../services/coordinate.service';
 import { di } from '../di';
 import { I18nService } from '../i18n/i18n.service';
 import { LocalStorageService } from '../services/local-storage.service';
-import { ToastService } from '../services/toast.service';
 
 interface FormatOption {
     checked: string;
@@ -28,9 +28,9 @@ const formatStorage = LocalStorageService.list<ShareFormatId>(
 // works in every map app. Shows a QR code for the choice, plus Share and
 // Copy.
 export class LocationShareComponent {
+    private _clipboardService = di(ClipboardService);
     private _coordinateService = di(CoordinateService);
     private _i18nService = di(I18nService);
-    private _toastService = di(ToastService);
     canShare = typeof navigator !== 'undefined' && !!navigator.share;
     content = '';
     lat = '';
@@ -48,11 +48,7 @@ export class LocationShareComponent {
     }
 
     copy() {
-        const done = () => this._toastService.popI18n('location.share.copied');
-
-        if (navigator.clipboard?.writeText) {
-            navigator.clipboard.writeText(this.content).then(done, () => {});
-        }
+        this._clipboardService.copy(this.content);
     }
 
     select(id: ShareFormatId) {

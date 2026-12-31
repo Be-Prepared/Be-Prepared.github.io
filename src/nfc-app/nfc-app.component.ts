@@ -6,8 +6,8 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 export class NfcAppComponent {
-    private _nfc = di(NfcService).controller(
-        (result) => (this.lastRead = result)
+    private _nfc = di(NfcService).controller((result) =>
+        this._show(result)
     );
     private _subject = new Subject();
     lastRead?: NfcScanResult;
@@ -28,6 +28,14 @@ export class NfcAppComponent {
 
     grant() {
         this._nfc.request();
+    }
+
+    private _show(result: NfcScanResult) {
+        // Scanning starts over when the person comes back to the app, perhaps
+        // from pasting a link. Keep the tag they were reading.
+        if (!result.ready || !this.lastRead?.records) {
+            this.lastRead = result;
+        }
     }
 }
 

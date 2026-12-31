@@ -43,4 +43,21 @@ export class UrlService {
 
         return false;
     }
+
+    // The full address of a link, the way browsers write it. It can differ
+    // from the scanned text: browsers drop line breaks and encode odd
+    // characters, and a stranger's barcode can hide both.
+    toAddress(url: string) {
+        try {
+            return new URL(url).href;
+        } catch (_ignore) {
+            // Not something a browser can open. Never pass on line breaks,
+            // other control characters, or invisible ones that change the
+            // direction of the text.
+            return url.replace(
+                /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,
+                ''
+            );
+        }
+    }
 }

@@ -240,9 +240,6 @@ export async function manyCameras(page: Page) {
     await page.addInitScript(installManyCameras);
 }
 
-// Records everything the Content Security Policy blocks. Install before the
-// first page load. Browsers report a violation as an event and in the
-// console; both are watched in case one of them is missed.
 // The policy csp.js added to the page. It must be the only one: a second
 // policy would be enforced as well.
 export async function expectPolicy(page: Page, policy: string) {
@@ -265,6 +262,9 @@ export async function expectPolicy(page: Page, policy: string) {
     ).toBe(true);
 }
 
+// Records everything the Content Security Policy blocks. Install before the
+// first page load. Browsers report a violation as an event and in the
+// console; both are watched in case one of them is missed.
 export async function watchCspViolations(page: Page) {
     const violations: string[] = [];
     await page.exposeFunction('__cspViolation', (text: string) =>
@@ -284,4 +284,79 @@ export async function watchCspViolations(page: Page) {
     });
 
     return violations;
+}
+
+// Records what the app copies on window.__copied. Real clipboards ask for
+// permission differently in every browser, and tests running side by side
+// would share one.
+function installClipboard(works: boolean) {
+    const copied: string[] = ((window as any).__copied = []);
+
+    if (typeof Clipboard !== 'undefined') {
+        Clipboard.prototype.writeText = async (text: string) => {
+            if (!works) {
+                throw new DOMException('Write permission denied.', 'NotAllowedError');
+            }
+
+            copied.push(text);
+        };
+    }
+}
+
+export async function fakeClipboard(page: Page) {
+    await page.addInitScript(installClipboard, true);
+}
+
+export async function blockedClipboard(page: Page) {
+    await page.addInitScript(installClipboard, false);
+}
+
+// Switches to another app and back.
+export async function leaveAndReturn(page: Page) {
+    for (const state of ['hidden', 'visible']) {
+        await page.evaluate((visibilityState) => {
+            Object.defineProperty(document, 'visibilityState', {
+                configurable: true,
+                value: visibilityState,
+            });
+            document.dispatchEvent(new Event('visibilitychange'));
+        }, state);
+    }
+}
+
+// An NFC reader that reads a tag holding whatever records the test hands to
+// window.__tag, and counts how often scanning started on window.__scans.
+// Only Chrome on Android has a real one.
+function installNfc() {
+    let reader: any = null;
+    (window as any).__scans = 0;
+    (window as any).NDEFReader = class {
+        async scan() {
+            reader = this;
+            (window as any).__scans += 1;
+        }
+    };
+    (window as any).__tag = (records: { recordType: string; text: string }[]) =>
+        reader.onreading({
+            serialNumber: '04:a1:b2:c3',
+            message: {
+                records: records.map(({ recordType, text }) => ({
+                    recordType,
+                    data: new DataView(new TextEncoder().encode(text).buffer),
+                })),
+            },
+        });
+
+    if (typeof Permissions !== 'undefined') {
+        const query = Permissions.prototype.query;
+        Permissions.prototype.query = function (descriptor: any) {
+            return descriptor.name === 'nfc'
+                ? Promise.resolve({ state: 'granted', onchange: null } as any)
+                : query.call(this, descriptor);
+        };
+    }
+}
+
+export async function fakeNfc(page: Page) {
+    await page.addInitScript(installNfc);
 }

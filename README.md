@@ -72,8 +72,8 @@ What each tool needs is listed after the description. Tools are only hidden from
 
 | Tool | What it does |
 | --- | --- |
-| **Read Barcodes** | Reads the 1D and 2D barcodes your device supports, falling back to a built-in reader when the browser has none. You can also choose the reader yourself. Links are tappable. *Camera.* |
-| **NFC** | Reads NFC tags and shows what's on them, including smart posters with several records inside. *NFC, Chrome on Android.* |
+| **Read Barcodes** | Reads the 1D and 2D barcodes your device supports, falling back to a built-in reader when the browser has none. You can also choose the reader yourself. Links can be tapped or copied. *Camera.* |
+| **NFC** | Reads NFC tags and shows what's on them, including smart posters with several records inside. Links can be tapped or copied. *NFC, Chrome on Android.* |
 | **File Transfer** | Send a file from one device to another with a stream of QR codes, no network needed. See [File Transfer](#file-transfer). *Camera to receive.* |
 | **Large Text** | Shows a message as large as the screen allows, readable from a distance. |
 | **Info** | Share the app, see which hardware and permissions are available and which browser was detected, change preferences (coordinates, units, 12/24-hour time, barcode reader), and view build details. |
@@ -100,6 +100,7 @@ A web app can do a lot, but not everything a native app can. Be Prepared tries t
 * **Alarms and timers only ring while the app is open with the screen on.** A web app can't wake a sleeping phone or make sound in the background. Sound follows your media volume and can't get past silent mode or Do Not Disturb. For overnight use, open the Alarm Clock's Nightstand mode, plug the phone in, and turn the media volume up. Don't rely on it as your only wake-up alarm. If an alarm comes due while the app is closed, it's shown as missed the next time you open it.
 * **Sensor readings are only as good as the phone.** Compass accuracy depends on calibration and nearby metal. The level can resolve a few tenths of a degree. Sound levels are estimates, since phone microphones aren't calibrated. The ruler is approximate until you calibrate it with a card.
 * **Some features depend on the browser.** iOS doesn't let web apps control the camera's zoom or light, so the magnifier uses digital zoom there and the heart rate monitor may not work. NFC needs Chrome on Android. The metal detector needs an experimental Chrome setting.
+* **Links can open on top of the app.** When Be Prepared is installed, phones can show the links you tap in a browser view inside the app instead of a normal browser tab, and a web app can't change that. Use that view's menu to move the page to your browser. For links from barcodes and NFC tags, you can also use Copy Link and paste it there.
 
 ## Tool details
 

@@ -386,7 +386,6 @@ export const enUS: LanguageData = {
     'location.share.be-prepared': 'Be Prepared link',
     'location.share.button': 'Share',
     'location.share.close': 'Close',
-    'location.share.copied': 'Copied',
     'location.share.copy': 'Copy',
     'location.share.decimal-text': 'Decimal coordinates (text)',
     'location.share.display-text': 'Name and coordinates (text)',
@@ -529,6 +528,9 @@ export const enUS: LanguageData = {
     'shared.access.unavailable.heading': 'Not Available',
     'shared.access.unavailable.message':
         'This device doesn\'t have the hardware this tool needs.',
+    'shared.copied': 'Copied',
+    'shared.copyFailed': 'Couldn\'t copy',
+    'shared.copyLink': 'Copy Link',
     'shared.prettyInput.close': 'Close Help',
     'shared.cameraNumber': 'Camera {{n}} of {{count}}',
     'shared.switchCamera': 'Switch camera',

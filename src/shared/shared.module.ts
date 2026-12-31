@@ -4,6 +4,7 @@ export * from './big-qr.component';
 export * from './bottom-drawer.component';
 export * from './camera-switch.component';
 export * from './changeable-setting.component';
+export * from './copy-link.component';
 export * from './default-layout.component';
 export * from './icon-button.component';
 export * from './grow-to-fit-font-size.component';

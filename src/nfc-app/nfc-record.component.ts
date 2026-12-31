@@ -83,8 +83,15 @@ component('nfc-record', {
         }
 
         .data {
-            padding: var(--space-1) 0 0 var(--space-3);
+            padding-block-start: var(--space-1);
+            padding-inline-start: var(--space-3);
             white-space: pre-wrap;
+        }
+
+        .copy {
+            margin-block-start: var(--space-2);
+            margin-inline-start: var(--space-3);
+            max-width: 20rem;
         }
 
         .hex {
@@ -140,6 +147,11 @@ component('nfc-record', {
                     >{{record.url}}</styled-link
                 >
             </div>
+            <copy-link
+                *if="isLink"
+                class="copy"
+                link="{{record.url}}"
+            ></copy-link>
             <div *if="showText" class="data">{{record.text}}</div>
             <div *if="actionId" class="data">
                 <i18n-label id="{{actionId}}"></i18n-label>

@@ -257,6 +257,9 @@ component(
             }
 
             .actions {
+                display: flex;
+                flex-direction: column;
+                gap: var(--space-2);
                 margin-top: var(--space-3);
             }
 
@@ -398,6 +401,10 @@ component(
                     >
                     <span *if="!isUrl">{{barcodeFound.rawValue}}</span>
                     <div class="actions">
+                        <copy-link
+                            *if="isUrl"
+                            link="{{barcodeFound.rawValue}}"
+                        ></copy-link>
                         <pretty-button
                             variant="primary"
                             @click.stop.prevent="resetFound()"

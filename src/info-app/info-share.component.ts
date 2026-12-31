@@ -1,21 +1,16 @@
+import { ClipboardService } from '../services/clipboard.service';
 import { component, css, emit, html } from 'fudgel';
 import { di } from '../di';
 import { QrService } from '../services/qr.service';
-import { ToastService } from '../services/toast.service';
 
 export class InfoShareComponent {
+    _clipboardService = di(ClipboardService);
     _qrService = di(QrService);
-    _toastService = di(ToastService);
-    allowCopy = false;
+    allowCopy = this._clipboardService.isAvailable();
     website = __WEBSITE__;
 
-    onInit() {
-        this.allowCopy = !!navigator.clipboard;
-    }
-
     copyToClipboard() {
-        navigator.clipboard.writeText(__WEBSITE__);
-        this._toastService.popI18n('info.share.copied');
+        this._clipboardService.copy(__WEBSITE__, 'info.share.copied');
     }
 
     openQrCode() {
