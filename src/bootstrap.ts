@@ -15,10 +15,11 @@ export const bootstrap = async () => {
             ? navigator.languages
             : [navigator.language || '']
     );
+    di(ToastService).init();
     di(InstallPwaService).listenForEvents();
     di(UpdatePwaService).listenForEvents();
 
-    // Settings can be saved many times a second, so don't stack up toasts.
+    // Settings can be saved many times a second, so don't show this each time.
     LocalStorageService.writeFailed
         .pipe(throttleTime(10000))
         .subscribe(() => di(ToastService).popI18n('storage.full'));

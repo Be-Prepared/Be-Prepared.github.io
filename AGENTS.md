@@ -32,6 +32,7 @@ An offline PWA toolbox (flashlight, compass, level, timers, and more). TypeScrip
     * `reminder.service.ts` — the countdown timer and alarm clock, so they ring from any screen through `<reminder-ringer>`.
     * `geolocation.service.ts` — the GPS watch and its permission. Safari refuses every request from a page it has refused once, even after the setting is fixed, so a retry that is refused without asking reloads the page.
     * `clipboard.service.ts` — all copying goes through here; it shows a toast saying whether it worked.
+    * `toast.service.ts` — short messages at the top of the screen. Its container is a live region (`role="status"`) added at startup and never removed, because screen readers don't announce text in one that has only just appeared.
     * `wake-lock.service.ts`, `alarm-sound.service.ts`, `preference.service.ts`, `local-storage.service.ts`.
 * `src/tile-defs.ts` — home screen tiles and routes. `src/index.ts` exports every module. `src/i18n/en-us.ts` holds shared strings and spreads each tool's i18n file.
 * `src/i18n/translations/<tag>.ts` — one file per language, listed in `src/i18n/languages.ts` and loaded on demand. `translations.test.ts` fails if any language is missing a key or changes a `{{placeholder}}` or HTML tag. When you add or change an English string, update every translation (or ask for help); never leave a translation with English text silently.

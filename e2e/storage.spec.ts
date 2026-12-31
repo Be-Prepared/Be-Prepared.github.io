@@ -25,10 +25,11 @@ test('a save that does not fit shows a message and keeps other data', async ({
         (window as any).__storageFull = true;
     });
 
+    // Look for the message right away. It's gone after 3 seconds, and a click
+    // can take that long on a busy computer.
     await page.getByRole('button', { name: '1 min' }).click();
-    await page.getByRole('button', { name: 'Start' }).click();
-
     await expect(page.getByText('Not saved: storage is full')).toBeVisible();
+    await page.getByRole('button', { name: 'Start' }).click();
     // The timer still runs; it just won't survive a reload.
     await expect(page.getByRole('timer')).toHaveText(/0:5\d/);
     expect(await page.evaluate(() => localStorage.getItem('kept'))).toBe(
