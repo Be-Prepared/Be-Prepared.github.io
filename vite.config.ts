@@ -5,6 +5,7 @@ import { resolve } from 'path';
 import simpleHtmlPlugin from 'vite-plugin-simple-html';
 import { VitePWA } from 'vite-plugin-pwa';
 import { contentSecurityPolicyScript } from './src/content-security-policy-script.ts';
+import { manifestNames } from './src/i18n/app-names.ts';
 
 // The git commit, shown in Info.
 function gitCommit() {
@@ -84,6 +85,7 @@ export default defineConfig({
         }),
         VitePWA({
             manifest: {
+                ...manifestNames(),
                 // Renamed whenever the artwork changes: see iconVersion in
                 // pwa-assets.config.ts.
                 icons: [
@@ -109,10 +111,6 @@ export default defineConfig({
                         purpose: 'maskable',
                     },
                 ],
-                name: 'Be Prepared',
-                // Phones show this one under the icon. Left out, the plugin uses
-                // the package name, "be-prepared".
-                short_name: 'Be Prepared',
                 protocol_handlers: [
                     {
                         // This one should work because it is safelisted, but ...

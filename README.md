@@ -89,7 +89,9 @@ What each tool needs is listed after the description. Tools are only hidden from
 
 Be Prepared is available in English, Arabic, Chinese (Simplified), French, German, Indonesian, Japanese, Portuguese, Russian, Spanish, Turkish, and Vietnamese. It uses the first language in your browser's list that it has, and you can pick another on the Info screen. Every language is stored on the phone, so switching works offline.
 
-**Help wanted:** the translations other than English were machine-assisted and haven't been reviewed by native speakers yet. If you spot an awkward or wrong phrase, or want to add a language, please [open an issue](https://github.com/Be-Prepared/Be-Prepared.github.io/issues) or a pull request. Translations are in `src/i18n/translations/`, one file per language, with the English in `src/i18n/en-us.ts` and the `*.i18n.ts` file next to each tool. `npm test` checks that every language has every string with the same `{{placeholders}}` and HTML tags.
+The installed app's name is translated too, in browsers that support it: Chrome and Edge 148 or newer on computers. Phones aren't listed as supporting it yet. It follows the browser's language, not the one picked on the Info screen. Other browsers, and the app itself, say "Be Prepared". An app that's already installed keeps its old name until you accept the update in the browser's menu, or remove the app and install it again. Removing it can erase saved waypoints, alarms, and settings.
+
+**Help wanted:** the translations other than English were machine-assisted and haven't been reviewed by native speakers yet. If you spot an awkward or wrong phrase, or want to add a language, please [open an issue](https://github.com/Be-Prepared/Be-Prepared.github.io/issues) or a pull request. Translations are in `src/i18n/translations/`, one file per language, with the English in `src/i18n/en-us.ts` and the `*.i18n.ts` file next to each tool. A new language also needs a name for the installed app in `src/i18n/app-names.ts`. `npm test` checks that every language has every string with the same `{{placeholders}}` and HTML tags.
 
 ## Limits to know about
 

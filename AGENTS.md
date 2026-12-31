@@ -34,6 +34,7 @@ An offline PWA toolbox (flashlight, compass, level, timers, and more). TypeScrip
     * `wake-lock.service.ts`, `alarm-sound.service.ts`, `preference.service.ts`, `local-storage.service.ts`.
 * `src/tile-defs.ts` — home screen tiles and routes. `src/index.ts` exports every module. `src/i18n/en-us.ts` holds shared strings and spreads each tool's i18n file.
 * `src/i18n/translations/<tag>.ts` — one file per language, listed in `src/i18n/languages.ts` and loaded on demand. `translations.test.ts` fails if any language is missing a key or changes a `{{placeholder}}` or HTML tag. When you add or change an English string, update every translation (or ask for help); never leave a translation with English text silently.
+* `src/i18n/app-names.ts` — the installed app's name in each language, for the manifest (`name_localized`, `short_name_localized`). A new language needs a name here too; its test fails without one.
 * `site/public/` — static files, including all icons.
 
 ## Adding a tool

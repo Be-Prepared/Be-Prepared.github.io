@@ -118,4 +118,6 @@ test('the installed app is called Be Prepared', async ({ page, request }) => {
     const manifest = await (await request.get(href!)).json();
     expect(manifest.name).toBe('Be Prepared');
     expect(manifest.short_name).toBe('Be Prepared');
+    expect(manifest.name_localized.de.value).toBe('Allzeit bereit');
+    expect(manifest.short_name_localized.de.value).toBe('Allzeit bereit');
 });
