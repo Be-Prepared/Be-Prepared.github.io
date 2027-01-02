@@ -272,7 +272,21 @@ component(
                 font-weight: 700;
             }
 
+            /* Sizes the time to its column, with room for two-digit hours, so
+               it doesn't push the lap table off the screen. */
             @media (orientation: landscape) {
+                .main {
+                    container-type: inline-size;
+                }
+
+                .time {
+                    font-size: min(16cqw, 5.5rem);
+                }
+            }
+
+            /* Side by side only where the buttons and the laps both fit.
+               Smaller phones keep the laps below. */
+            @media (orientation: landscape) and (min-width: 44em) {
                 .wrapper {
                     flex-direction: row;
                     align-items: flex-start;

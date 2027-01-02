@@ -107,6 +107,9 @@ component('speed-app', {
             flex: 2;
             min-height: 0;
             min-width: 0;
+            /* The number grows to fill this box, so the box can't take its
+               height from the number, as it would when centered in a row. */
+            align-self: stretch;
             font-variant-numeric: tabular-nums;
         }
 
