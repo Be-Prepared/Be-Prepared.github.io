@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { blockedCamera, watchErrors } from './helpers';
+import { blockedCamera, holdToasts, watchErrors } from './helpers';
 
 // A fake GPS, installed again on every page load like the real one.
 //
@@ -120,6 +120,95 @@ test('try again says so when it is still blocked', async ({ page }) => {
     await retry.click();
     await expect(coordinates(page)).toContainText('38°');
     expect(await loads(page)).toBe(1);
+});
+
+// Screen readers only announce changes inside a live region they already know
+// about, so the same one has to stay on the page through every answer.
+const announced = (page: Page) => page.locator('access-screen [role="status"]');
+
+test('refusing the prompt is announced', async ({ page }) => {
+    await page.addInitScript(installGeolocation, { reported: 'prompt', sticky: false });
+    await page.goto('/location');
+    await expect(announced(page)).toHaveText('Permission Needed');
+    const region = await announced(page).elementHandle();
+    await page.getByRole('button', { name: 'Allow' }).click();
+    await expect(announced(page)).toHaveText('Permission Blocked');
+    expect(await region!.evaluate((element) => element.isConnected)).toBe(true);
+});
+
+test('each try again is announced', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-11-05T12:00:00Z') });
+    await page.addInitScript(installGeolocation, { reported: 'denied', sticky: false });
+    await page.goto('/location');
+    await expect(announced(page)).toHaveText('Permission Blocked');
+    const region = await announced(page).elementHandle();
+    const again = announced(page).getByText('Tried again. It is still blocked.');
+    // Its place on the screen won't do, because clicking can scroll to it.
+    const buttonPlace = () =>
+        page
+            .locator('access-screen pretty-button')
+            .first()
+            .evaluate(
+                (button) =>
+                    button.getBoundingClientRect().top -
+                    button.closest('.card')!.getBoundingClientRect().top
+            );
+    await page.clock.pauseAt(new Date('2026-11-05T13:00:00Z'));
+    const retry = page.getByRole('button', { name: 'Try Again' });
+    await retry.click();
+    await page.clock.runFor(1000);
+    await expect(again).toBeVisible();
+    const place = await buttonPlace();
+
+    // The same answer again: gone for everyone while it's checking, and then
+    // back. The button stays put under the finger.
+    await retry.click();
+    await expect(page.getByRole('button', { name: 'Checking…' })).toBeVisible();
+    await expect(again).toBeHidden();
+    expect(await buttonPlace()).toBeCloseTo(place);
+    await page.clock.runFor(1000);
+    await expect(again).toBeVisible();
+    expect(await buttonPlace()).toBeCloseTo(place);
+    expect(await region!.evaluate((element) => element.isConnected)).toBe(true);
+});
+
+// Regression test: it kept showing "Getting current location..." for 10
+// seconds after the answer.
+test('refusing location for shorthand coordinates says so right away', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-11-05T12:00:00Z') });
+    await page.addInitScript(installGeolocation, { reported: 'prompt', sticky: false });
+    await page.goto('/sun-moon');
+    await holdToasts(page);
+    const input = page.locator('sun-moon-app pretty-input input').first();
+    await expect(input).toBeVisible();
+    await page.clock.pauseAt(new Date('2026-11-05T13:00:00Z'));
+    await input.fill('CWC8+R9');
+    await input.blur();
+    await expect(page.getByText('Getting current location...')).toBeVisible();
+    await page.clock.runFor(1000);
+    await expect(page.locator('.toast')).toContainText('Shorthand needs your current location');
+    await expect(page.getByText('Getting current location...')).toHaveCount(0);
+});
+
+test('a slow lookup does not replace a location typed after it', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-11-05T12:00:00Z') });
+    await page.addInitScript(installGeolocation, { reported: 'granted', sticky: false });
+    await page.addInitScript(() => sessionStorage.setItem('locationAllowed', '1'));
+    await page.goto('/sun-moon');
+    const input = page.locator('sun-moon-app pretty-input input').first();
+    await expect(input).toBeVisible();
+    await page.clock.pauseAt(new Date('2026-11-05T13:00:00Z'));
+    await input.fill('CWC8+R9');
+    await input.press('Enter');
+    await expect(page.getByText('Getting current location...')).toBeVisible();
+    await input.fill('10 20');
+    await input.press('Enter');
+    await expect(page.getByText('Getting current location...')).toHaveCount(0);
+    await page.clock.runFor(1000);
+    await expect(input).toHaveValue('10 20');
+    expect(
+        await page.evaluate(() => localStorage.getItem('sunMoonLocation'))
+    ).toBe('[1,"10 20"]');
 });
 
 test.describe('on an iPhone', () => {

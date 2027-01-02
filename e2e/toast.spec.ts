@@ -1,20 +1,10 @@
 import { expect, Page, test } from '@playwright/test';
-import { fakeClipboard, watchErrors } from './helpers';
+import { fakeClipboard, holdToasts, watchErrors } from './helpers';
 
 // Short messages at the top of the screen, often the only sign that a button
 // worked. The Copy URL button on the Info screen is an easy way to get one.
 const container = (page: Page) => page.locator('.toast-container');
 const toasts = (page: Page) => page.locator('.toast');
-
-// Toasts normally go away by themselves. Stop them one second in, when they're
-// fully shown, so a busy computer can't be too slow to see one.
-const holdToasts = (page: Page) =>
-    page.addStyleTag({
-        content: `.toast {
-            animation-delay: -1s !important;
-            animation-play-state: paused !important;
-        }`,
-    });
 
 async function openInfo(page: Page) {
     await fakeClipboard(page);
@@ -70,7 +60,7 @@ test('quick taps show one toast, which starts over each time', async ({ page }) 
     expect(seen).toEqual({ different: 12, most: 1, text: 'Website Copied!' });
 });
 
-// Saving can fail and say so just before a "saved" message.
+// One of them can be an error.
 test('a different message does not hide the one before', async ({ page }) => {
     await openInfo(page);
     const copy = page.getByRole('button', { name: 'Copy URL' });

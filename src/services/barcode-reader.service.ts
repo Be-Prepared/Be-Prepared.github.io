@@ -3,6 +3,7 @@ import { BarcodeReaderNative } from './barcode-reader/barcode-reader-native';
 import { BarcodeReaderZBar } from './barcode-reader/barcode-reader-z-bar';
 import {
     BarcodeEngine,
+    BarcodeEngineDefault,
     BarcodeEngineType,
     chooseEngine,
     EngineChoice,
@@ -79,6 +80,11 @@ export class BarcodeReaderService {
     // The saved choice: automatic, native, or ZBar.
     getPreference() {
         return this._preference.asObservable();
+    }
+
+    reset() {
+        this._preferenceService.barcodeEngine.reset();
+        this._preference.next(BarcodeEngineDefault);
     }
 
     setPreference(value: BarcodeEngine) {

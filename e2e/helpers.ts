@@ -120,6 +120,18 @@ export function watchErrors(page: Page) {
     };
 }
 
+// Toasts normally go away by themselves. Stop them one second in, when they're
+// fully shown, so a busy computer can't be too slow to see one. Call it after
+// the page has loaded.
+export async function holdToasts(page: Page) {
+    await page.addStyleTag({
+        content: `.toast {
+            animation-delay: -1s !important;
+            animation-play-state: paused !important;
+        }`,
+    });
+}
+
 // True when nothing makes the page wider than the screen.
 export async function expectNoHorizontalScroll(page: Page) {
     const overflow = await page.evaluate(
@@ -309,6 +321,23 @@ export async function fakeClipboard(page: Page) {
 
 export async function blockedClipboard(page: Page) {
     await page.addInitScript(installClipboard, false);
+}
+
+// The Level on a surface that's off by 2 degrees, fed to the motion sensor with
+// synthetic events. WebKit can't make those on desktop.
+export async function tiltedLevel(page: Page) {
+    await page.addInitScript(() => {
+        localStorage.setItem('level.mode', JSON.stringify([1, 'surface']));
+        setInterval(() => {
+            dispatchEvent(
+                new DeviceOrientationEvent('deviceorientation', {
+                    alpha: 0,
+                    beta: 2,
+                    gamma: 0,
+                })
+            );
+        }, 50);
+    });
 }
 
 // Switches to another app and back.

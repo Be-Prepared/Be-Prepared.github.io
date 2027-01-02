@@ -25,7 +25,7 @@ import { LatLon } from '../datatypes/lat-lon';
 import { litOnRight } from './moon-drawing';
 import { PreferenceService } from '../services/preference.service';
 import { ReferenceLocationService } from '../services/reference-location.service';
-import { Subject } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { TimeService } from '../services/time.service';
 import { ToastService } from '../services/toast.service';
 
@@ -60,6 +60,7 @@ export class SunMoonAppComponent {
     private _geolocationService = di(GeolocationService);
     private _i18nService = di(I18nService);
     private _language = di(I18nService).locale();
+    private _parseSubscription?: Subscription;
     private _preferenceService = di(PreferenceService);
     private _referenceLocationService = di(ReferenceLocationService);
     private _report: SkyReport | null = null;
@@ -197,8 +198,10 @@ export class SunMoonAppComponent {
     }
 
     locationUpdate(value: string) {
+        // Replaces shorthand entered earlier that's still waiting for the GPS.
+        this._parseSubscription?.unsubscribe();
         // Shorthand like "CWC8+R9" is completed using where you are.
-        this._referenceLocationService
+        this._parseSubscription = this._referenceLocationService
             .parseLocation(value, (isWaiting) => {
                 this.gettingLocation = isWaiting;
             })

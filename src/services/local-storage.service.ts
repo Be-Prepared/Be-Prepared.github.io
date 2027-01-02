@@ -25,7 +25,9 @@ export const storage =
 export interface LocalStorageInterface<T> {
     getItem: () => T | null;
     reset: () => void;
-    setItem: (value: T) => void;
+    // False when the value wasn't saved, so don't say that it was: storage is
+    // full (see writeFailed), or the value isn't one of a list's allowed ones.
+    setItem: (value: T) => boolean;
 }
 
 export class LocalStorageService {
@@ -76,10 +78,15 @@ export class LocalStorageService {
                 return allowedValues.includes(value as T) ? (value as T) : null;
             },
             reset: () => storage.removeItem(key),
-            setItem: (value: T) =>
-                allowedValues.includes(value)
-                    ? this._set(key, value, version)
-                    : storage.removeItem(key),
+            setItem: (value: T) => {
+                if (!allowedValues.includes(value)) {
+                    storage.removeItem(key);
+
+                    return false;
+                }
+
+                return this._set(key, value, version);
+            },
         };
     }
 
@@ -126,11 +133,15 @@ export class LocalStorageService {
     static _set(key: string, value: any, version: number) {
         try {
             storage.setItem(key, JSON.stringify([version, value]));
+
+            return true;
         } catch (error) {
             // Only this change is lost. Everything else saved (waypoints,
             // alarms, settings) is kept, and so is this key's old value.
             console.error(`Could not save ${key}`, error);
             this.writeFailed.next(key);
+
+            return false;
         }
     }
 }

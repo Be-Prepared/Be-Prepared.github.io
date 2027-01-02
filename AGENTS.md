@@ -33,7 +33,8 @@ An offline PWA toolbox (flashlight, compass, level, timers, and more). TypeScrip
     * `geolocation.service.ts` — the GPS watch and its permission. Safari refuses every request from a page it has refused once, even after the setting is fixed, so a retry that is refused without asking reloads the page.
     * `clipboard.service.ts` — all copying goes through here; it shows a toast saying whether it worked.
     * `toast.service.ts` — short messages at the top of the screen. Its container is a live region (`role="status"`) added at startup and never removed, because screen readers don't announce text in one that has only just appeared.
-    * `wake-lock.service.ts`, `alarm-sound.service.ts`, `preference.service.ts`, `local-storage.service.ts`.
+    * `wake-lock.service.ts`, `alarm-sound.service.ts`, `preference.service.ts`.
+    * `local-storage.service.ts` — saved values. `setItem` returns false when nothing was saved, usually because storage is full; check it before telling someone that something was saved. The app itself mentions full storage at most once every 10 seconds (`bootstrap.ts`).
 * `src/tile-defs.ts` — home screen tiles and routes. `src/index.ts` exports every module. `src/i18n/en-us.ts` holds shared strings and spreads each tool's i18n file.
 * `src/i18n/translations/<tag>.ts` — one file per language, listed in `src/i18n/languages.ts` and loaded on demand. `translations.test.ts` fails if any language is missing a key or changes a `{{placeholder}}` or HTML tag. When you add or change an English string, update every translation (or ask for help); never leave a translation with English text silently.
 * `src/i18n/app-names.ts` — the installed app's name in each language, for the manifest (`name_localized`, `short_name_localized`). A new language needs a name here too; its test fails without one.
@@ -52,6 +53,7 @@ An offline PWA toolbox (flashlight, compass, level, timers, and more). TypeScrip
 * `attr` names are camelCase in the controller and kebab-case in HTML (`labelId` → `label-id`). Props are bound with `.prop="expr"`.
 * Only top-level controller properties trigger updates; reassign objects and arrays.
 * Templates can only use properties whose names don't start with `_`. The production build shortens `_names` (`mangleProps` in `vite.config.ts`), so `.prop="_thing"` works in the dev server and silently passes `undefined` in production. The browser tests run against the production build for this reason; a default import from a CommonJS library can break the same way.
+* Don't put `role="status"` on an element inside the `*if` that shows its message. Screen readers only announce text added to a live region that was already there, so keep the region and put the `*if` inside it, as `access-screen` does.
 * `#ref` elements inside `*if` exist a tick later. Attach things like a video `srcObject` in a `setTimeout`.
 * Lifecycle hooks: `onInit`, `onViewInit`, `onChange`, `onDestroy`. Clean up timers, animation frames, subscriptions, listeners, audio, and hardware in `onDestroy`.
 * Component styles are scoped to elements in the template, including in rules that start with `:host`. Anything added later doesn't get them: HTML injected with `i18n-html` uses inline styles, and `load-svg` sizes the image it loads itself.

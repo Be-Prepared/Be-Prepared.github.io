@@ -7,7 +7,7 @@ afterEach(() => storage.clear());
 
 test('values are stored with their version', () => {
     const item = LocalStorageService.number('n', 2);
-    item.setItem(5);
+    assert.equal(item.setItem(5), true);
     assert.equal(storage.getItem('n'), '[2,5]');
     assert.equal(item.getItem(), 5);
     item.reset();
@@ -35,10 +35,10 @@ test('damaged data reads as nothing instead of throwing', () => {
 
 test('lists only accept and return allowed values', () => {
     const item = LocalStorageService.list('l', ['a', 'b']);
-    item.setItem('b');
+    assert.equal(item.setItem('b'), true);
     assert.equal(item.getItem(), 'b');
     // Saving something not allowed removes the old value.
-    item.setItem('c');
+    assert.equal(item.setItem('c'), false);
     assert.equal(storage.getItem('l'), null);
     storage.setItem('l', '[1,"c"]');
     assert.equal(item.getItem(), null);
@@ -83,7 +83,7 @@ test('a value that does not fit is dropped and everything else is kept', async (
         throw error;
     });
 
-    big.setItem('x'.repeat(1000));
+    assert.equal(big.setItem('x'.repeat(1000)), false);
     setItem.mock.restore();
 
     assert.equal(waypoints.getItem(), 'home');

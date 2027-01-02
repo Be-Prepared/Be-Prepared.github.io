@@ -103,8 +103,10 @@ export class LevelAppComponent {
             return;
         }
 
-        this._saveOffsets(calibrate(this.mode, this._gravity, this._offsets));
-        this._toastService.popI18n('level.zeroSaved');
+        this._saveOffsets(
+            calibrate(this.mode, this._gravity, this._offsets),
+            'level.zeroSaved'
+        );
     }
 
     grant() {
@@ -112,8 +114,10 @@ export class LevelAppComponent {
     }
 
     resetCalibration() {
-        this._saveOffsets(resetOffset(this.mode, this._offsets));
-        this._toastService.popI18n('level.zeroCleared');
+        this._saveOffsets(
+            resetOffset(this.mode, this._offsets),
+            'level.zeroCleared'
+        );
     }
 
     selectMode(mode: LevelMode) {
@@ -196,9 +200,14 @@ export class LevelAppComponent {
         }
     }
 
-    private _saveOffsets(offsets: LevelOffsets) {
+    private _saveOffsets(offsets: LevelOffsets, savedId: string) {
         this._offsets = offsets;
-        levelOffsetsStorage.setItem(offsets);
+        // Without storage the new zero still works until the screen closes.
+        // Every press gets an answer, even when the app's own message about
+        // full storage was shown a moment ago and isn't repeated.
+        this._toastService.popI18n(
+            levelOffsetsStorage.setItem(offsets) ? savedId : 'storage.full'
+        );
         this._isLevel = false;
         this._scheduleRender();
     }

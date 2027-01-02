@@ -1,20 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { tiltedLevel } from './helpers';
 
-// Feeds the motion sensor with synthetic DeviceOrientation events.
 test('bubble level reads the tilt', async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', 'WebKit has no DeviceOrientationEvent constructor on desktop');
-    await page.addInitScript(() => {
-        localStorage.setItem('level.mode', JSON.stringify([1, 'surface']));
-        setInterval(() => {
-            dispatchEvent(
-                new DeviceOrientationEvent('deviceorientation', {
-                    alpha: 0,
-                    beta: 2,
-                    gamma: 0,
-                })
-            );
-        }, 50);
-    });
+    await tiltedLevel(page);
     await page.goto('/level');
     await expect(page.locator('level-app .degrees')).toHaveText('2.0°');
 });

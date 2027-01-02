@@ -80,8 +80,9 @@ export class ReferenceLocationService {
         );
     }
 
-    // Emits once: the current position, or null when it isn't available
-    // within the timeout. Uses the position already flowing when another
+    // Emits once: the current position, or null when it's refused or isn't
+    // available within the timeout, which starts again once location is
+    // allowed. Uses the position already flowing when another
     // part of the app is watching the GPS.
     getReference(timeoutMs = DEFAULT_TIMEOUT_MS): Observable<LatLon | null> {
         if (this._last && Date.now() - this._last.time < MAX_AGE_MS) {
@@ -92,8 +93,9 @@ export class ReferenceLocationService {
             return of(null);
         }
 
+        // Keeps following the permission while waiting, so refusing the
+        // browser's prompt ends the wait.
         return this._geolocationService.availabilityState().pipe(
-            first(),
             switchMap((state) => {
                 if (
                     state === AccessState.DENIED ||
@@ -103,20 +105,17 @@ export class ReferenceLocationService {
                 }
 
                 return this._geolocationService.getPositionSuccess().pipe(
-                    first(),
                     timeout(timeoutMs),
-                    map((position): LatLon | null => ({
+                    map((position) => ({
                         lat: position.lat,
                         lon: position.lon,
                     })),
                     tap((position) => {
-                        if (position) {
-                            this._last = { ...position, time: Date.now() };
-                        }
-                    }),
-                    catchError(() => of(null))
+                        this._last = { ...position, time: Date.now() };
+                    })
                 );
             }),
+            first(),
             catchError(() => of(null))
         );
     }

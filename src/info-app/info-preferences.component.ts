@@ -116,7 +116,7 @@ export class InfoPreferencesComponent {
         this._coordinateService.reset();
         this._distanceService.reset();
         this._timeService.reset();
-        this._barcodeReaderService.setPreference(BarcodeEngineDefault);
+        this._barcodeReaderService.reset();
         this._tileService.resetOrder();
         this._toastService.popI18n('info.preferences.resetComplete');
     }

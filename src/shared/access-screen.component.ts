@@ -212,12 +212,24 @@ component(
                 margin: auto;
             }
 
+            /* What screen readers announce. They only do that for changes
+               inside something that was already there, so this stays while
+               the heading and the message below it change. */
+            .result {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: var(--space-3);
+                width: 100%;
+            }
+
             .checking {
                 margin: auto;
             }
 
             @media (max-height: 480px) {
-                .card {
+                .card,
+                .result {
                     gap: var(--space-2);
                 }
 
@@ -281,6 +293,13 @@ component(
                 border-radius: var(--radius-m);
             }
 
+            /* Another press is being tried. Coming back afterwards is what
+               gets the same result announced again. It keeps its space, so
+               the button doesn't move. */
+            .again.waiting {
+                visibility: hidden;
+            }
+
             .busy {
                 display: inline-block;
                 width: 1em;
@@ -325,12 +344,17 @@ component(
                 aria-busy="{{busy ? 'true' : 'false'}}"
             >
                 <load-svg class="icon" href="{{config.icon}}"></load-svg>
-                <h1 class="heading">
-                    <i18n-label id="{{config.heading}}" ws=""></i18n-label>
-                </h1>
-                <p *if="tried && config.again" class="again" role="status">
-                    <i18n-label id="{{config.again}}" ws=""></i18n-label>
-                </p>
+                <div class="result" role="status" aria-atomic="false">
+                    <h1 class="heading">
+                        <i18n-label id="{{config.heading}}" ws=""></i18n-label>
+                    </h1>
+                    <p
+                        *if="tried && config.again"
+                        class="{{busy ? 'again waiting' : 'again'}}"
+                    >
+                        <i18n-label id="{{config.again}}" ws=""></i18n-label>
+                    </p>
+                </div>
                 <p *if="config.message" class="message">
                     <i18n-label id="{{config.message}}" ws=""></i18n-label>
                 </p>
