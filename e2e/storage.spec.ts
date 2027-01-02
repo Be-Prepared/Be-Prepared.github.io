@@ -107,7 +107,9 @@ test('resetting preferences works when storage is full', async ({ page }) => {
     await expect(reset).toBeVisible();
     await holdToasts(page);
     await page.evaluate(() => ((window as any).__storageFull = true));
-    await reset.click();
+    // Not click(): rows above it can appear late and move it between the press
+    // and the release, and then nothing is clicked.
+    await reset.dispatchEvent('click');
     await expect(page.locator('.toast')).toHaveText(['Preferences Reset']);
     expect(
         await page.evaluate(() => localStorage.getItem('barcodeEngine'))
